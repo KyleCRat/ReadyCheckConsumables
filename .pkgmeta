@@ -13,13 +13,16 @@ externals:
         tag: 1.1.0
     Libs/LibEditMode:
         url: https://github.com/p3lim-wow/LibEditMode.git
-        tag: 15
+        tag: 19
     Libs/LibModernSettings-1.0:
         url: https://github.com/KyleCRat/LibModernSettings.git
         tag: 1.10.0
     Libs/LibChangelog-1.0:
         url: https://github.com/KyleCRat/LibChangelog.git
         tag: 1.0.1
+    Libs/LibPopupSlider-1.0:
+        url: https://github.com/KyleCRat/LibPopupSlider.git
+        tag: 1.2.1
 
 ignore:
     - AGENTS.md
@@ -30,5 +33,6 @@ ignore:
     - Libs/LibChangelog-1.0/tests
     - Libs/LibChangelog-1.0/tools
     - Libs/LibChangelog-1.0/examples
+    - Libs/LibPopupSlider-1.0/tests
     - "*.png"
     - "*.afdesign"

@@ -13,3 +13,6 @@
 [submodule "Libs/LibChangelog-1.0"]
 	path = Libs/LibChangelog-1.0
 	url = git@github.com:KyleCRat/LibChangelog.git
+[submodule "Libs/LibPopupSlider-1.0"]
+	path = Libs/LibPopupSlider-1.0
+	url = https://github.com/KyleCRat/LibPopupSlider.git
