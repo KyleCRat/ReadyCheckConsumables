@@ -18,21 +18,14 @@ local function settingsButton(text, destination)
 end
 
 RCC.ChangelogHighlights = {
-    ["12.1.5-30"] = function()
+    ["12.1.7-31"] = function()
         return {
             {
-                title = "Choose preferences from fleeting items",
-                emphasis = "requested",
-                body = "Right-click a fleeting flask or potion to save its regular rank-2"
-                    .. " version as your preference, even if you have none in your bags."
-                    .. " Matching fleeting items take priority while available.",
-            },
-            {
-                title = "Adjust Action Bar layering",
-                body = "The Action Bar now defaults to Medium, matching Blizzard's action bars."
-                    .. " Use Frame Strata under Position to adjust how it overlaps other UI elements.",
+                title = "Vantus Runes for Kith'ix",
+                body = "Use either rank of Vantus Rune: Tides from your Vantus button or the RCC Vantus macro."
+                    .. " The Raid Status Frame shows who has the Kith'ix buff.",
                 controls = {
-                    settingsButton("Action Bar settings", "actionBar"),
+                    settingsButton("Macro settings", "macros"),
                 },
             },
         }

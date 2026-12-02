@@ -2,8 +2,8 @@
 local _, addon = ...
 
 addon.ReleaseNotes = {
-    version = "Unreleased",
-    unreleased = true,
+    version = "12.1.7-31",
+    date = "2026-12-01",
     notes = {
         { kind = "heading", text = "Added" },
         { kind = "bullet", text = "Added support for World of Warcraft Retail 12.1.7." },
