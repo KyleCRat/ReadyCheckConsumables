@@ -207,10 +207,7 @@ function ActionBar.ApplyFrameStrata()
     end
 
     pending.strata = false
-
-    local strata = RCC.GetSetting("consumablesActionBar_frameStrata")
-
-    if frame:GetFrameStrata() ~= strata then frame:SetFrameStrata(strata) end
+    frame:SetFrameStrata(RCC.GetSetting("consumablesActionBar_frameStrata"))
 
     return true
 end

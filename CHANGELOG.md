@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Added Vantus Rune support for The Unbinding of Kith'ix on personal buttons,
+  in the managed Vantus macro, and on the Raid Status Frame.
+
+### Fixed
+
+- Fixed dragging Blizzard's ready-check dialog after switching from gamepad
+  back to mouse and keyboard.
+- Prevented a possible Lua error when applying the Consumables Action Bar's
+  frame strata.
+
 ## [12.1.5-30] - 2026-11-12
 
 ### Changed

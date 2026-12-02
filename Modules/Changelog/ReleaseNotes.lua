@@ -2,12 +2,13 @@
 local _, addon = ...
 
 addon.ReleaseNotes = {
-    version = "12.1.5-30",
-    date = "2026-11-12",
+    version = "Unreleased",
+    unreleased = true,
     notes = {
-        { kind = "heading", text = "Changed" },
-        { kind = "bullet", text = "The Consumables Action Bar now defaults to Medium frame strata, matching Blizzard's action bars. A Frame Strata setting lets you adjust its layering." },
-        { kind = "bullet", text = "The changelog window now highlights the selected addon more clearly." },
-        { kind = "bullet", text = "Fleeting flasks and potions can now be right-clicked to prefer their regular rank-2 counterpart, even when you only have fleeting items. Matching fleeting items still take priority while available." },
+        { kind = "heading", text = "Added" },
+        { kind = "bullet", text = "Added Vantus Rune support for The Unbinding of Kith'ix on personal buttons, in the managed Vantus macro, and on the Raid Status Frame." },
+        { kind = "heading", text = "Fixed" },
+        { kind = "bullet", text = "Fixed dragging Blizzard's ready-check dialog after switching from gamepad back to mouse and keyboard." },
+        { kind = "bullet", text = "Prevented a possible Lua error when applying the Consumables Action Bar's frame strata." },
     },
 }

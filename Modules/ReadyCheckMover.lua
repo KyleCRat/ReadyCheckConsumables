@@ -18,7 +18,7 @@ local VALID_POINTS = {
     BOTTOMRIGHT = true,
 }
 
-local initialized = false
+local dragHandle
 local enabled = false
 local moving = false
 local discardDrag = false
@@ -110,17 +110,20 @@ local function onDialogShown()
     restorePosition()
 end
 
-local function initialize()
-    -- Only the existing visible child receives drag input. Blizzard leaves the
-    -- outer ReadyCheckFrame shown for the initiator while hiding this child;
-    -- enabling mouse input on that outer frame would leave an invisible hitbox.
-    -- Hook scripts without replacing Blizzard's show behavior or button clicks.
-    dialog:RegisterForDrag("LeftButton")
-    dialog:HookScript("OnDragStart", startMoving)
-    dialog:HookScript("OnDragStop", stopMoving)
-    dialog:HookScript("OnHide", stopMoving)
+local function createDragHandle()
+    -- Blizzard toggles the listener's mouse input when the input style changes.
+    -- Its background level keeps the response buttons above our drag handle.
+    local handle = CreateFrame("Frame", nil, dialog)
+    handle:SetUsingParentLevel(true)
+    handle:SetAllPoints(dialog)
+    handle:EnableMouse(true)
+    handle:RegisterForDrag("LeftButton")
+    handle:SetScript("OnDragStart", startMoving)
+    handle:SetScript("OnDragStop", stopMoving)
+    handle:SetScript("OnHide", stopMoving)
     dialog:HookScript("OnShow", onDialogShown)
-    initialized = true
+
+    return handle
 end
 
 function Mover.DiscardPending()
@@ -149,12 +152,8 @@ function Mover.ApplySettings()
     stopMoving()
 
     if allowDragging then
-        if not initialized then initialize() end
-
         if not enabled then
             originalState = {
-                mouseClickEnabled = dialog:IsMouseClickEnabled(),
-                mouseMotionEnabled = dialog:IsMouseMotionEnabled(),
                 dontSavePosition = popup:GetDontSavePosition(),
                 userPlaced = popup:IsUserPlaced(),
             }
@@ -163,8 +162,9 @@ function Mover.ApplySettings()
             popup:SetClampedToScreen(true)
             popup:SetDontSavePosition(true)
             popup:SetUserPlaced(false)
-            dialog:EnableMouse(true)
             enabled = true
+            dragHandle = dragHandle or createDragHandle()
+            dragHandle:Show()
         end
 
         restorePosition()
@@ -173,8 +173,7 @@ function Mover.ApplySettings()
         -- shared with other movers. Restoring an old movable=false snapshot
         -- would prevent their still-installed hooks from moving the frame.
         enabled = false
-        dialog:SetMouseClickEnabled(originalState.mouseClickEnabled)
-        dialog:SetMouseMotionEnabled(originalState.mouseMotionEnabled)
+        dragHandle:Hide()
         popup:SetUserPlaced(originalState.userPlaced)
         popup:SetDontSavePosition(originalState.dontSavePosition)
     end

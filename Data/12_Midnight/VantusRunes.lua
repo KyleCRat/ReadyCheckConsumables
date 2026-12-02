@@ -49,6 +49,9 @@ RCC.Data.AddVantusBuffs({
 
     -- 12.1.0 - The Tidebound Grotto
     [1310439] = true, -- Nymrissa Wavecaller (shared by both ranks)
+
+    -- 12.1.5 - The Unbinding of Kith'ix
+    [1319286] = true, -- Kith'ix
 })
 
 RCC.Data.AddVantusItemsByRaid({
@@ -58,4 +61,5 @@ RCC.Data.AddVantusItemsByRaid({
     [2939] = { 245880, 245879 }, -- The Dreamrift
     [2987] = { 272195, 272194 }, -- The Tidebound Grotto
     [3004] = { 272195, 272194 }, -- The Venomous Abyss
+    [3095] = { 272195, 272194 }, -- The Unbinding of Kith'ix
 })
