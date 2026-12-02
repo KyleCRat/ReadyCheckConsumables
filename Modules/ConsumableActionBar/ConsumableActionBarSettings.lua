@@ -485,11 +485,17 @@ function Page.CreateFrame(measurementFrame)
             end
         end
 
-        local position = Position.GetCurrent()
+        local position, hasPositionKey = Position.GetCurrent()
+        local positionTooltip = enabled
+                and "Waiting for the active Edit Mode layout"
+            or FEATURE_DISABLED_TOOLTIP
 
         for field, control in pairs(self.positionControls) do
             control:SetValue(position[field])
-            control:SetControlEnabled(enabled, FEATURE_DISABLED_TOOLTIP)
+            control:SetControlEnabled(
+                enabled and hasPositionKey,
+                positionTooltip
+            )
         end
 
         for i = 1, #self.buttonControls do

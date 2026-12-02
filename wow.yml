@@ -1,6 +1,6 @@
 # Reviewed globals for RCC's Retail WoW environment, layered over Lua 5.1.
 # Names do not validate API member signatures or secret-value contracts.
-# API/UI names: local Blizzard export 7756d8d, Retail 12.1.7.71238.
+# API/UI names: local Blizzard export 620fbfe, Retail 12.1.7.71240.
 # Localized fallback strings: resource index 36dd01d, Retail 12.1.0.69587;
 # that older index establishes names only, not current API availability.
 base: lua51
@@ -199,6 +199,12 @@ globals:
     INVSLOT_MAINHAND:
         property: read-only
     INVSLOT_OFFHAND:
+        property: read-only
+    LAYOUT_STYLE_CLASSIC:
+        property: read-only
+    LAYOUT_STYLE_GAMEPAD:
+        property: read-only
+    LAYOUT_STYLE_MODERN:
         property: read-only
     LE_PARTY_CATEGORY_HOME:
         property: read-only

@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- The Consumables Action Bar now remembers separate positions for the Gamepad
+  preset and custom Edit Mode layouts. Copying or renaming a layout at its
+  default position preserves the positions saved for other layouts.
+
 ## [12.1.7-31] - 2026-12-01
 
 ### Added

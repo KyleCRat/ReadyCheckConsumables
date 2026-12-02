@@ -7,6 +7,8 @@ local ActionBar = RCC.ConsumableActionBar
 local Shared = RCC.ConsumableSettingsShared
 
 local ELEMENT_KEY = ActionBar.ELEMENT_KEY
+local PROFILE_POSITION = "consumablesActionBarPosition"
+local LAYOUT_POSITIONS = "consumablesActionBarEditModePositions"
 local DEFAULT_POSITION = {
     point = "CENTER",
     relPoint = "CENTER",
@@ -28,7 +30,7 @@ local VALID_POINTS = {
 
 local movementProvider
 local initialized = false
-local pendingValues
+local pendingPositions = {}
 local pendingApply = false
 local editModeActive = false
 local movementProfileChanged = false
@@ -53,7 +55,7 @@ local function normalizeCoordinate(value, fallback)
 end
 
 local function copyPosition(position)
-    if type(position) ~= "table" then return end
+    if type(position) ~= "table" then return nil end
 
     local point = VALID_POINTS[position.point] and position.point
         or DEFAULT_POSITION.point
@@ -134,7 +136,7 @@ local function registerEllesmereUI()
             if not db or movementProfileChanged then return end
 
             db:Set(
-                "consumablesActionBarPosition",
+                PROFILE_POSITION,
                 copyPosition({
                     point = point,
                     relPoint = relativePoint,
@@ -146,9 +148,7 @@ local function registerEllesmereUI()
             local unlockActive = EUI.IsUnlockModeActive
                 and EUI:IsUnlockModeActive()
 
-            if not unlockActive then
-                applyPosition(db:Get("consumablesActionBarPosition"))
-            end
+            if not unlockActive then applyPosition(db:Get(PROFILE_POSITION)) end
 
             syncSettingsPages()
         end,
@@ -156,14 +156,14 @@ local function registerEllesmereUI()
         loadPos = function()
             local db = getDatabase()
 
-            return db and copyPosition(db:Get("consumablesActionBarPosition"))
+            return db and copyPosition(db:Get(PROFILE_POSITION))
         end,
 
         clearPos = function()
             local db = getDatabase()
 
             if db and not movementProfileChanged then
-                db:ResetPath("consumablesActionBarPosition")
+                db:ResetPath(PROFILE_POSITION)
             end
 
             syncSettingsPages()
@@ -173,7 +173,7 @@ local function registerEllesmereUI()
             local db = getDatabase()
 
             if not movementProfileChanged then
-                applyPosition(db and db:Get("consumablesActionBarPosition"))
+                applyPosition(db and db:Get(PROFILE_POSITION))
             end
         end,
     })
@@ -195,40 +195,61 @@ local function registerEllesmereUI()
 
     local db = getDatabase()
 
-    applyPosition(db and db:Get("consumablesActionBarPosition"))
+    applyPosition(db and db:Get(PROFILE_POSITION))
 
     return true
 end
 
-local function getActiveEditModeLayoutName()
-    local lib = LibStub("LibEditMode", true)
-
-    return lib and lib:GetActiveLayoutName()
-end
-
-local function getCurrentStoredPosition()
-    local db = getDatabase()
-
+local function getPositionKey()
     if movementProvider == "editmode" then
-        local layoutName = getActiveEditModeLayoutName()
-
-        return db
-            and layoutName
-            and db:Get("consumablesActionBarEditModePositions", layoutName)
+        -- The name is unavailable until the server supplies the active layout.
+        return LibStub("LibEditMode"):GetActiveLayoutName()
     end
 
-    return db and db:Get("consumablesActionBarPosition")
+    return PROFILE_POSITION
 end
 
-local function applyEditModeLayout(layoutName)
-    if movementProfileChanged then return end
-
+local function readPosition(key)
     local db = getDatabase()
-    local position = db
-        and db:Get("consumablesActionBarEditModePositions", layoutName)
 
-    applyPosition(position)
-    syncSettingsPages()
+    if not key or not db then return end
+    if pendingPositions[key] then return pendingPositions[key] end
+
+    if movementProvider == "editmode" then
+        return db:Get(LAYOUT_POSITIONS, key)
+    end
+
+    return db:Get(PROFILE_POSITION)
+end
+
+local function writePosition(db, key, position)
+    if movementProvider == "editmode" then
+        db:Set(LAYOUT_POSITIONS, key, position)
+    else
+        db:Set(PROFILE_POSITION, position)
+    end
+end
+
+local function copyLayoutPosition(db, sourceName, destinationName)
+    local position = copyPosition(readPosition(sourceName))
+    pendingPositions[destinationName] = nil
+    db:Set(LAYOUT_POSITIONS, destinationName, position)
+end
+
+local function getCopySourceKey(name)
+    -- LibEditMode passes Blizzard's localized preset name when copying a layout.
+    if not name then return nil end
+    if name == LAYOUT_STYLE_MODERN then return "Modern" end
+    if name == LAYOUT_STYLE_CLASSIC then return "Classic" end
+    if name == LAYOUT_STYLE_GAMEPAD then return "Gamepad" end
+
+    return name
+end
+
+local function applyStoredPosition(key)
+    if not key or movementProfileChanged then return false end
+
+    return applyPosition(readPosition(key))
 end
 
 local function registerLibEditMode()
@@ -241,8 +262,9 @@ local function registerLibEditMode()
 
         if not db or not layoutName or movementProfileChanged then return end
 
+        pendingPositions[layoutName] = nil
         db:Set(
-            "consumablesActionBarEditModePositions",
+            LAYOUT_POSITIONS,
             layoutName,
             copyPosition({
                 point = point,
@@ -273,7 +295,8 @@ local function registerLibEditMode()
     end)
 
     lib:RegisterCallback("layout", function(layoutName)
-        applyEditModeLayout(layoutName)
+        applyStoredPosition(layoutName)
+        syncSettingsPages()
     end)
 
     lib:RegisterCallback("create", function(layoutName, _, sourceLayoutName)
@@ -281,50 +304,35 @@ local function registerLibEditMode()
 
         if not db or not layoutName or movementProfileChanged then return end
 
-        local source = sourceLayoutName
-            and db:Get(
-                "consumablesActionBarEditModePositions",
-                sourceLayoutName
-            )
-
-        db:Set(
-            "consumablesActionBarEditModePositions",
-            layoutName,
-            copyPosition(source)
-        )
+        copyLayoutPosition(db, getCopySourceKey(sourceLayoutName), layoutName)
     end)
 
     lib:RegisterCallback("rename", function(oldLayoutName, newLayoutName)
         local db = getDatabase()
 
-        if not db or not newLayoutName or movementProfileChanged then return end
+        if
+            not db
+            or not oldLayoutName
+            or not newLayoutName
+            or oldLayoutName == newLayoutName
+            or movementProfileChanged
+        then
+            return
+        end
 
-        local position =
-            db:Get("consumablesActionBarEditModePositions", oldLayoutName)
-
-        db:Set(
-            "consumablesActionBarEditModePositions",
-            newLayoutName,
-            copyPosition(position)
-        )
-        db:ResetPath("consumablesActionBarEditModePositions", oldLayoutName)
+        copyLayoutPosition(db, oldLayoutName, newLayoutName)
+        pendingPositions[oldLayoutName] = nil
+        db:ResetPath(LAYOUT_POSITIONS, oldLayoutName)
     end)
 
     lib:RegisterCallback("delete", function(layoutName)
         local db = getDatabase()
 
-        if db and not movementProfileChanged then
-            db:ResetPath("consumablesActionBarEditModePositions", layoutName)
+        if db and layoutName and not movementProfileChanged then
+            pendingPositions[layoutName] = nil
+            db:ResetPath(LAYOUT_POSITIONS, layoutName)
         end
     end)
-
-    local layoutName = lib:GetActiveLayoutName()
-
-    if layoutName then
-        applyEditModeLayout(layoutName)
-    else
-        applyPosition(DEFAULT_POSITION)
-    end
 
     return true
 end
@@ -356,43 +364,29 @@ function Position.IsMoving()
 end
 
 function Position.DiscardPending()
-    pendingValues = nil
+    wipe(pendingPositions)
     pendingApply = false
     movementProfileChanged = Position.IsMoving()
 end
 
 function Position.GetCurrent()
-    if pendingValues then
-        local position = copyPosition(getCurrentStoredPosition())
-            or copyPosition(DEFAULT_POSITION)
-
-        for key, value in pairs(pendingValues) do
-            position[key] = value
-        end
-
-        return copyPosition(position)
-    end
-
-    return copyPosition(getCurrentStoredPosition())
+    local key = getPositionKey()
+    local position = copyPosition(readPosition(key))
         or copyPosition(DEFAULT_POSITION)
+
+    return position, key ~= nil
 end
 
 function Position.SetCurrent(values)
     if type(values) ~= "table" then return false end
 
-    if InCombatLockdown() then
-        pendingValues = pendingValues or {}
+    local db = getDatabase()
+    local key = getPositionKey()
 
-        for key, value in pairs(values) do
-            pendingValues[key] = value
-        end
+    if not db or not key or movementProfileChanged then return false end
 
-        return false
-    end
-
-    local position = Position.GetCurrent()
-
-    pendingValues = nil
+    local position = copyPosition(readPosition(key))
+        or copyPosition(DEFAULT_POSITION)
 
     if values.point ~= nil then position.point = values.point end
 
@@ -404,21 +398,14 @@ function Position.SetCurrent(values)
 
     position = copyPosition(position)
 
-    if movementProvider == "editmode" then
-        local db = getDatabase()
-        local layoutName = getActiveEditModeLayoutName()
-
-        if not db or not layoutName then return false end
-
-        db:Set("consumablesActionBarEditModePositions", layoutName, position)
-    else
-        local db = getDatabase()
-
-        if not db then return false end
-
-        db:Set("consumablesActionBarPosition", position)
+    if InCombatLockdown() then
+        -- An input-style switch can change the layout before combat ends.
+        pendingPositions[key] = position
+        return false
     end
 
+    pendingPositions[key] = nil
+    writePosition(db, key, position)
     applyPosition(position)
     syncSettingsPages()
 
@@ -428,23 +415,13 @@ end
 function Position.ResetCurrent()
     if InCombatLockdown() then return false end
 
-    pendingValues = nil
+    local db = getDatabase()
+    local key = getPositionKey()
 
-    if movementProvider == "editmode" then
-        local db = getDatabase()
-        local layoutName = getActiveEditModeLayoutName()
+    if not db or not key or movementProfileChanged then return false end
 
-        if not db or not layoutName then return false end
-
-        db:ResetPath("consumablesActionBarEditModePositions", layoutName)
-    else
-        local db = getDatabase()
-
-        if not db then return false end
-
-        db:ResetPath("consumablesActionBarPosition")
-    end
-
+    pendingPositions[key] = nil
+    writePosition(db, key, nil)
     applyPosition(DEFAULT_POSITION)
     syncSettingsPages()
 
@@ -452,21 +429,29 @@ function Position.ResetCurrent()
 end
 
 function Position.ApplyCurrent()
-    return applyPosition(Position.GetCurrent())
+    return applyStoredPosition(getPositionKey())
 end
 
 function Position.ApplyPending()
     if InCombatLockdown() then return false end
 
-    local values = pendingValues
+    if next(pendingPositions) then
+        local db = getDatabase()
 
-    if values then
-        pendingValues = nil
+        if not db then return false end
 
-        return Position.SetCurrent(values)
-    elseif pendingApply then
-        return Position.ApplyCurrent()
+        for key, position in pairs(pendingPositions) do
+            writePosition(db, key, position)
+        end
+
+        wipe(pendingPositions)
+        local applied = Position.ApplyCurrent()
+        syncSettingsPages()
+
+        return applied
     end
+
+    if pendingApply then return Position.ApplyCurrent() end
 
     return true
 end
