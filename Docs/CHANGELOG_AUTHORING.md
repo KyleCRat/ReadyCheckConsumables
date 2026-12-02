@@ -4,6 +4,12 @@
 file, so a development/release command converts one section into
 `Modules/Changelog/ReleaseNotes.lua`. Do not edit the generated Lua by hand.
 
+RCC publishes release notes and curated highlight titles/descriptions in English,
+including when the addon UI is translated. LibChangelog's shared controls can be
+localized independently in the library's own repository. Optional multilingual
+release content for other consumers is future library work; it does not require
+RCC to translate its release content.
+
 ## During development
 
 Update the existing Unreleased entry when a change affects players. Keep small

@@ -309,6 +309,9 @@ data.
   only useful highlights in `Modules/Changelog/Highlights.lua`. Follow
   `Docs/CHANGELOG_AUTHORING.md` for generation and release checks. Notification
   consent/acknowledgement is account-wide and outside settings profiles.
+- RCC release notes and curated highlight text remain English. Localization of
+  LibChangelog's shared controls belongs in its own repository. Multilingual
+  release content is optional future library work, not an RCC requirement.
 - `Docs/TODO.md` is a backlog, not an implementation contract; confirm an item
   is still current before acting on it.
 - Do not add test harnesses or LibStub stubs as routine work. The primary
