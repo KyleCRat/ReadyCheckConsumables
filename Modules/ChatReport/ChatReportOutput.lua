@@ -5,7 +5,6 @@ local Output = RCC.ChatReportOutput
 
 local F = RCC.F
 
-local SendChatMessage = SendChatMessage
 local format = format
 
 local CHAT_MESSAGE_LIMIT = 220
@@ -41,7 +40,7 @@ function Output.Send(msg, toChat)
 
     msg = msg:gsub("|c%x%x%x%x%x%x%x%x", "")
     msg = msg:gsub("|r", "")
-    SendChatMessage(msg, chatType)
+    C_ChatInfo.SendChatMessage(msg, chatType)
 
     return true
 end

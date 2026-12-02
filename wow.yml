@@ -1,6 +1,6 @@
 # Reviewed globals for RCC's Retail WoW environment, layered over Lua 5.1.
 # Names do not validate API member signatures or secret-value contracts.
-# API/UI names: local Blizzard export f54dee9, Retail 12.1.5.70448.
+# API/UI names: local Blizzard export 7756d8d, Retail 12.1.7.71238.
 # Localized fallback strings: resource index 36dd01d, Retail 12.1.0.69587;
 # that older index establishes names only, not current API availability.
 base: lua51
@@ -127,9 +127,6 @@ globals:
     UnitName:
         any: true
     UnitPhaseReason:
-        any: true
-    # Existing chat adapter uses Blizzard_DeprecatedChatInfo's compatibility API.
-    SendChatMessage:
         any: true
 
     # WoW's global Lua aliases and extensions.

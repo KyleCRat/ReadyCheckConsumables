@@ -4,11 +4,13 @@
 
 ### Added
 
+- Added support for World of Warcraft Retail 12.1.7.
 - Added Vantus Rune support for The Unbinding of Kith'ix on personal buttons,
   in the managed Vantus macro, and on the Raid Status Frame.
 
 ### Fixed
 
+- Fixed group chat reports when Blizzard's legacy API fallbacks are disabled.
 - Fixed dragging Blizzard's ready-check dialog after switching from gamepad
   back to mouse and keyboard.
 - Prevented a possible Lua error when applying the Consumables Action Bar's
