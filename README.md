@@ -69,7 +69,8 @@ On the **Consumables Action Bar** settings page:
   flyout direction. Under **Button Information**, toggle counts, durations,
   status marks, and profession-quality marks.
 - **Move it:** Use EllesmereUI Unlock Mode when available, or Blizzard Edit
-  Mode otherwise. The settings page also offers anchor and X/Y position controls.
+  Mode otherwise. Blizzard Edit Mode saves a separate bar position for each
+  layout, including Gamepad. Use the anchor and X/Y settings for exact placement.
   **Frame Strata** controls overlap with other UI elements and defaults to Medium.
 
 The permanent bar uses hover highlights rather than persistent reminder glows.

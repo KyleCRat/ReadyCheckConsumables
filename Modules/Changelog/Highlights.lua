@@ -18,14 +18,14 @@ local function settingsButton(text, destination)
 end
 
 RCC.ChangelogHighlights = {
-    ["12.1.7-31"] = function()
+    ["12.1.7-32"] = function()
         return {
             {
-                title = "Vantus Runes for Kith'ix",
-                body = "Use either rank of Vantus Rune: Tides from your Vantus button or the RCC Vantus macro."
-                    .. " The Raid Status Frame shows who has the Kith'ix buff.",
+                title = "Action Bar positions for Gamepad and custom layouts",
+                body = "Move the Consumables Action Bar in Blizzard Edit Mode to save its position for the active layout."
+                    .. " For exact placement, adjust the anchor and X/Y offsets in Action Bar settings.",
                 controls = {
-                    settingsButton("Macro settings", "macros"),
+                    settingsButton("Action Bar settings", "actionBar"),
                 },
             },
         }

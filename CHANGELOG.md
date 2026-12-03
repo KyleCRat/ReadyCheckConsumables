@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [12.1.7-32] - 2026-12-02
 
 ### Fixed
 
@@ -23,14 +23,3 @@
   back to mouse and keyboard.
 - Prevented a possible Lua error when applying the Consumables Action Bar's
   frame strata.
-
-## [12.1.5-30] - 2026-11-12
-
-### Changed
-
-- The Consumables Action Bar now defaults to Medium frame strata, matching
-  Blizzard's action bars. A Frame Strata setting lets you adjust its layering.
-- The changelog window now highlights the selected addon more clearly.
-- Fleeting flasks and potions can now be right-clicked to prefer their regular
-  rank-2 counterpart, even when you only have fleeting items. Matching fleeting
-  items still take priority while available.
