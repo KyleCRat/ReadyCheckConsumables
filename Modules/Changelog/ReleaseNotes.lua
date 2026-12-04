@@ -2,10 +2,10 @@
 local _, addon = ...
 
 addon.ReleaseNotes = {
-    version = "12.1.7-32",
-    date = "2026-12-02",
+    version = "Unreleased",
+    unreleased = true,
     notes = {
         { kind = "heading", text = "Fixed" },
-        { kind = "bullet", text = "The Consumables Action Bar now remembers separate positions for the Gamepad preset and custom Edit Mode layouts. Copying or renaming a layout at its default position preserves the positions saved for other layouts." },
+        { kind = "bullet", text = "Fixed a login error that could prevent settings profiles from loading when WoW omitted realm information. Realm profiles can use the last known realm for that character." },
     },
 }
